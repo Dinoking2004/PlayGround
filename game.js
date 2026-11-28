@@ -3,7 +3,8 @@
   const SAVE_KEY = 'everlife-save-v1';
   const $ = (selector) => document.querySelector(selector);
   const els = {
-    setup: $('#setup-screen'), game: $('#game-screen'), nameInput: $('#player-name'), begin: $('#begin-button'),
+    setup: $('#setup-screen'), game: $('#game-screen'), firstName: $('#first-name'), lastName: $('#last-name'),
+    country: $('#birth-country'), region: $('#birth-region'), birthDate: $('#birth-date'), begin: $('#begin-button'),
     displayName: $('#display-name'), displayAge: $('#display-age'), displayCity: $('#display-city'),
     displayRole: $('#display-role'), displayYear: $('#display-year'), yearSeason: $('#year-season'), avatar: $('#avatar'),
     stage: $('#life-stage'), stats: $('#stat-list'), actions: $('#action-grid'), count: $('#choice-count'),
@@ -31,21 +32,52 @@
   const partners = ['a kind, funny person','someone who loves a long walk','a friend who became something more','someone who sees the best in you'];
   let state = null;
   let toastTimer;
-  let selectedCity = 'Portland';
   let soundOn = false;
 
+  const COUNTRY_REGIONS = {
+    'United States':['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'],
+    'Canada':['Alberta','British Columbia','Manitoba','New Brunswick','Newfoundland and Labrador','Nova Scotia','Ontario','Prince Edward Island','Quebec','Saskatchewan','Northwest Territories','Nunavut','Yukon'],
+    'United Kingdom':['England','Northern Ireland','Scotland','Wales'],
+    'Australia':['Australian Capital Territory','New South Wales','Northern Territory','Queensland','South Australia','Tasmania','Victoria','Western Australia'],
+    'India':['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Delhi','Jammu and Kashmir','Ladakh','Puducherry'],
+    'Mexico':['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Chihuahua','Coahuila','Colima','Durango','Guanajuato','Guerrero','Hidalgo','Jalisco','Mexico City','México','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas'],
+    'Brazil':['Acre','Alagoas','Amapá','Amazonas','Bahia','Ceará','Federal District','Espírito Santo','Goiás','Maranhão','Mato Grosso','Mato Grosso do Sul','Minas Gerais','Pará','Paraíba','Paraná','Pernambuco','Piauí','Rio de Janeiro','Rio Grande do Norte','Rio Grande do Sul','Rondônia','Roraima','Santa Catarina','São Paulo','Sergipe','Tocantins'],
+    'Argentina':['Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'],
+    'China':['Anhui','Beijing','Chongqing','Fujian','Gansu','Guangdong','Guangxi','Guizhou','Hainan','Hebei','Heilongjiang','Henan','Hong Kong','Hubei','Hunan','Inner Mongolia','Jiangsu','Jiangxi','Jilin','Liaoning','Macau','Ningxia','Qinghai','Shaanxi','Shandong','Shanghai','Shanxi','Sichuan','Tianjin','Tibet','Xinjiang','Yunnan','Zhejiang'],
+    'Japan':['Aichi','Akita','Aomori','Chiba','Ehime','Fukui','Fukuoka','Fukushima','Gifu','Gunma','Hiroshima','Hokkaido','Hyogo','Ibaraki','Ishikawa','Iwate','Kagawa','Kagoshima','Kanagawa','Kochi','Kumamoto','Kyoto','Mie','Miyagi','Miyazaki','Nagano','Nagasaki','Nara','Niigata','Oita','Okayama','Okinawa','Osaka','Saga','Saitama','Shiga','Shimane','Shizuoka','Tochigi','Tokushima','Tokyo','Tottori','Toyama','Wakayama','Yamagata','Yamaguchi','Yamanashi'],
+    'Germany':['Baden-Württemberg','Bavaria','Berlin','Brandenburg','Bremen','Hamburg','Hesse','Lower Saxony','Mecklenburg-Vorpommern','North Rhine-Westphalia','Rhineland-Palatinate','Saarland','Saxony','Saxony-Anhalt','Schleswig-Holstein','Thuringia'],
+    'France':['Auvergne-Rhône-Alpes','Bourgogne-Franche-Comté','Brittany','Centre-Val de Loire','Corsica','Grand Est','Hauts-de-France','Île-de-France','Normandy','Nouvelle-Aquitaine','Occitanie','Pays de la Loire','Provence-Alpes-Côte d’Azur'],
+  };
+
+  const COUNTRIES = ['Afghanistan','Albania','Algeria','Andorra','Angola','Antigua and Barbuda','Argentina','Armenia','Australia','Austria','Azerbaijan','Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bhutan','Bolivia','Bosnia and Herzegovina','Botswana','Brazil','Brunei','Bulgaria','Burkina Faso','Burundi','Cabo Verde','Cambodia','Cameroon','Canada','Central African Republic','Chad','Chile','China','Colombia','Comoros','Costa Rica','Croatia','Cuba','Cyprus','Czech Republic','Democratic Republic of the Congo','Denmark','Djibouti','Dominica','Dominican Republic','Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia','Fiji','Finland','France','Gabon','Gambia','Georgia','Germany','Ghana','Greece','Grenada','Guatemala','Guinea','Guinea-Bissau','Guyana','Haiti','Honduras','Hungary','Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Ivory Coast','Jamaica','Japan','Jordan','Kazakhstan','Kenya','Kiribati','Kosovo','Kuwait','Kyrgyzstan','Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg','Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Marshall Islands','Mauritania','Mauritius','Mexico','Micronesia','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar','Namibia','Nauru','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway','Oman','Pakistan','Palau','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal','Qatar','Republic of the Congo','Romania','Russia','Rwanda','Saint Kitts and Nevis','Saint Lucia','Saint Vincent and the Grenadines','Samoa','San Marino','São Tomé and Príncipe','Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia','Solomon Islands','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden','Switzerland','Syria','Taiwan','Tajikistan','Tanzania','Thailand','Timor-Leste','Togo','Tonga','Trinidad and Tobago','Tunisia','Turkey','Turkmenistan','Tuvalu','Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan','Vanuatu','Vatican City','Venezuela','Vietnam','Yemen','Zambia','Zimbabwe'];
+
   function clamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
-  function freshState(name, city) {
-    const normalized = name.trim().slice(0,24) || 'Alex';
+  function freshState(firstName, lastName, country, region, birthDate) {
+    const first = firstName.trim().slice(0,24) || 'Alex';
+    const last = lastName.trim().slice(0,24);
+    const normalized = [first,last].filter(Boolean).join(' ');
+    const date = new Date(`${birthDate}T12:00:00`);
+    const birthYear = date.getFullYear();
+    const today = new Date();
+    let age = today.getFullYear() - birthYear;
+    const monthPassed = today.getMonth() > date.getMonth() || (today.getMonth() === date.getMonth() && today.getDate() >= date.getDate());
+    if (!monthPassed) age--;
+    age = Math.max(0, age);
     return {
-      name: normalized, city, age: 0, year: 2000, happiness: 72, health: 88,
+      name: normalized, firstName:first, lastName:last, country, region, birthDate,
+      city: `${region}, ${country}`, age, year: birthYear + age, happiness: 72, health: 88,
       smarts: 50, relationships: 55, money: 22, education: 'Starting life', occupation: 'Just arrived',
       actions: [], people: [
         {name:'Mom', role:'Your biggest fan', icon:'🌼', closeness:78},
         {name:'Dad', role:'Always in your corner', icon:'☀️', closeness:72},
-      ], story:[{age:0, text:`<b>${escapeHtml(normalized)}</b> was born in <b>${escapeHtml(city)}</b>. The whole world was brand new.`}],
+      ], story:[{age, text:`<b>${escapeHtml(normalized)}</b> was born on <b>${escapeHtml(formatBirthDate(birthDate))}</b> in <b>${escapeHtml(region)}, ${escapeHtml(country)}</b>. The whole world was brand new.`}],
       stage:'A LIFE IN PROGRESS', ended:false, cause:'', lastEvent:null,
     };
+  }
+
+  function formatBirthDate(value) {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
   }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
@@ -54,6 +86,12 @@
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
       if (saved && saved.name && Number.isFinite(saved.age) && Array.isArray(saved.story) && Array.isArray(saved.people)) {
         state = saved;
+        if (!state.firstName) state.firstName = state.name.split(/\s+/)[0] || state.name;
+        if (!state.lastName) state.lastName = state.name.split(/\s+/).slice(1).join(' ') || '';
+        if (!state.country) state.country = 'United States';
+        if (!state.region) state.region = state.city || 'California';
+        if (!state.birthDate) state.birthDate = `${state.year-state.age}-01-01`;
+        if (!state.city) state.city = `${state.region}, ${state.country}`;
         if (!Array.isArray(state.actions)) state.actions = [];
         if (typeof state.money !== 'number') state.money = 22;
         return true;
@@ -135,7 +173,7 @@
     persist(); render(); showToast(action.result); playNote();
   }
   function randomFrom(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
-  function findName() { const pool=names[state.city]||names.Portland; const available=pool.filter(n=>!state.people.some(p=>p.name===n)); return randomFrom(available.length?available:pool); }
+  function findName() { const pool=names.Portland; const available=pool.filter(n=>!state.people.some(p=>p.name===n)); return randomFrom(available.length?available:pool); }
   function meetSomeone() {
     if(state.ended) return;
     if(state.age<4){showToast('You will meet more people as you grow.');return;}
@@ -228,21 +266,35 @@
     if(state.ended)setTimeout(showEndCard,500);
   }
   function showEndCard() {
-    modal(`<div class="modal-kicker">A LIFE REMEMBERED</div><h2>${escapeHtml(state.name)}’s story</h2><p>${escapeHtml(state.name)} lived for <b>${state.age} years</b> in ${escapeHtml(state.city)}. This story was made up of little choices, people who mattered, and moments that were entirely their own.</p><p><b>${state.people.length}</b> people were part of the journey. Thank you for living this life.</p><button class="primary-button" id="end-restart">Begin a new life <span>→</span></button>`);
+    modal(`<div class="modal-kicker">A LIFE REMEMBERED</div><h2>${escapeHtml(state.name)}’s story</h2><p>${escapeHtml(state.name)} lived for <b>${state.age} years</b>, born in ${escapeHtml(state.region)}, ${escapeHtml(state.country)}. This story was made up of little choices, people who mattered, and moments that were entirely their own.</p><p><b>${state.people.length}</b> people were part of the journey. Thank you for living this life.</p><button class="primary-button" id="end-restart">Begin a new life <span>→</span></button>`);
     $('#end-restart').addEventListener('click',()=>{closeModal();newLife();});
   }
   function newLife() {
     const ok=state ? window.confirm('Start a new life? Your current story will be replaced.') : true;
     if(!ok)return;
-    state=null;localStorage.removeItem(SAVE_KEY);els.nameInput.value='';els.game.classList.add('hidden');els.setup.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+    state=null;localStorage.removeItem(SAVE_KEY);els.firstName.value='';els.lastName.value='';els.birthDate.value='2000-01-01';els.country.value='United States';populateRegions();els.game.classList.add('hidden');els.setup.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
   }
-  document.querySelectorAll('.city-option').forEach(button=>button.addEventListener('click',()=>{
-    document.querySelectorAll('.city-option').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedCity=button.dataset.city;
-  }));
+  function populateRegions() {
+    const country=els.country.value;
+    const regions=COUNTRY_REGIONS[country] || ['Province / State','Region','District','Municipality','Local area'];
+    els.region.innerHTML=regions.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+  }
+
+  els.country.innerHTML=COUNTRIES.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  els.country.value='United States';populateRegions();
+  els.country.addEventListener('change',populateRegions);
+  if(!els.birthDate.value){
+    els.birthDate.value='2000-01-01';
+  }
+
   els.begin.addEventListener('click',()=>{
-    state=freshState(els.nameInput.value,selectedCity);persist();showGame();showToast(`A new life begins in ${state.city}!`);
+    if(!els.firstName.value.trim()){showToast('Please enter a first name.');els.firstName.focus();return;}
+    if(!els.lastName.value.trim()){showToast('Please enter a last name.');els.lastName.focus();return;}
+    if(!els.birthDate.value){showToast('Please choose an exact birth date.');els.birthDate.focus();return;}
+    state=freshState(els.firstName.value,els.lastName.value,els.country.value,els.region.value,els.birthDate.value);
+    persist();showGame();showToast(`A new life begins in ${state.city}!`);
   });
-  els.nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')els.begin.click();});
+  [els.firstName,els.lastName,els.birthDate].forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter')els.begin.click();}));
   els.ageButton.addEventListener('click',ageUp);els.meet.addEventListener('click',meetSomeone);els.restart.addEventListener('click',newLife);
   els.resetSave.addEventListener('click',()=>{
     if(!localStorage.getItem(SAVE_KEY)){showToast('There is no saved life to reset.');return;}

@@ -26,14 +26,16 @@
       </div>
       <section class="setup-card">
         <div class="setup-heading"><span class="step">01</span><div><h2>Let's begin at the beginning.</h2><p>Who are you, before the story starts?</p></div></div>
-        <label class="field-label" for="player-name">YOUR NAME</label>
-        <input id="player-name" type="text" maxlength="24" placeholder="A name that feels like you" autocomplete="given-name" />
-        <label class="field-label">CHOOSE A HOMETOWN</label>
-        <div class="city-options" id="city-options">
-          <button class="city-option selected" data-city="Portland"><span class="city-icon">🌲</span><span><b>Portland</b><small>Rainy days, big dreams</small></span><span class="check">✓</span></button>
-          <button class="city-option" data-city="Brooklyn"><span class="city-icon">🏙️</span><span><b>Brooklyn</b><small>Make your own way</small></span><span class="check">✓</span></button>
-          <button class="city-option" data-city="Santa Fe"><span class="city-icon">🌵</span><span><b>Santa Fe</b><small>Room to roam</small></span><span class="check">✓</span></button>
+        <div class="name-grid">
+          <div><label class="field-label" for="first-name">FIRST NAME</label><input id="first-name" type="text" maxlength="24" placeholder="First name" autocomplete="given-name" /></div>
+          <div><label class="field-label" for="last-name">LAST NAME</label><input id="last-name" type="text" maxlength="24" placeholder="Last name" autocomplete="family-name" /></div>
         </div>
+        <label class="field-label" for="birth-country">BIRTH COUNTRY</label>
+        <select id="birth-country" class="form-select"></select>
+        <label class="field-label" for="birth-region">STATE / REGION</label>
+        <select id="birth-region" class="form-select"></select>
+        <label class="field-label" for="birth-date">EXACT BIRTH DATE</label>
+        <input id="birth-date" type="date" min="1900-01-01" max="2026-12-31" />
         <button id="begin-button" class="primary-button">Begin your life <span>→</span></button>
         <p class="save-note">Your story saves automatically on this device.</p>
       </section>
